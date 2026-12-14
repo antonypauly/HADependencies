@@ -283,6 +283,20 @@ jobs:
                   || pip download --no-deps --dest /output --only-binary=:all: \
                     --platform manylinux_2_17_armv7l \"uv==\$VER\"
                   ;;
+                skia-pathops==*)
+                  # skia-pathops's fetch-gn script doesn't know armv7l -> arm mapping
+                  # Patch it before building
+                  VER=\"\${PKG#skia-pathops==}\"
+                  pip download --no-deps --dest /tmp/skia-pathops-src "skia-pathops==\$VER"
+                  cd /tmp/skia-pathops-src
+                  tar -xzf skia_pathops-\$VER.tar.gz
+                  cd skia-pathops-\$VER
+                  # Patch fetch-gn to add armv7l support
+                  sed -i "s/{'aarch64': 'arm64', 'amd64': 'amd64', 'arm64': 'arm64', 'x86_64': 'amd64'}/{'aarch64': 'arm64', 'amd64': 'amd64', 'arm64': 'arm64', 'x86_64': 'amd64', 'armv7l': 'arm'}/" src/cpp/skia-builder/skia/bin/fetch-gn
+                  pip wheel . --no-build-isolation -w /output
+                  cd /
+                  rm -rf /tmp/skia-pathops-src
+                  ;;
                 av==17.0.1)
                   echo \"Building \$PKG against PyAV FFmpeg 8.1.2 ARMv7\"
 
