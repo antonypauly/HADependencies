@@ -29,10 +29,16 @@ echo "Building $PKG (version $VER) against system gn: $(command -v gn)"
 rm -rf "$SRC_DIR"
 mkdir -p "$SRC_DIR"
 
-# Download the sdist and extract it.
+# Download the sdist and extract it. Note the tarball's top-level dir
+# uses an underscore (skia_pathops-<ver>), not a hyphen.
 pip download --no-deps --dest "$SRC_DIR" "$PKG"
 tar -xzf "$SRC_DIR"/skia_pathops-"$VER".tar.gz -C "$SRC_DIR"
-SRC_PACKAGE="$SRC_DIR/skia-pathops-$VER"
+SRC_PACKAGE="$(find "$SRC_DIR" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+if [ -z "$SRC_PACKAGE" ] || [ ! -f "$SRC_PACKAGE/setup.py" ]; then
+  echo "ERROR: could not find extracted sdist under $SRC_DIR" >&2
+  ls -la "$SRC_DIR" >&2
+  exit 1
+fi
 cd "$SRC_PACKAGE"
 
 # Install a native armv7 `gn` where fetch-gn would have put it.
