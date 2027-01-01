@@ -147,7 +147,7 @@ version = "0"
 requires-python = ">={PY_FULL_VERSION}"
 
 [tool.uv]
-environments = ["sys_platform == 'linux' and platform_machine == 'armv7l'"]
+environments = ["sys_platform == 'linux' and platform_machine == 'armv7l' and python_full_version < '{PY.major}.{MINOR + 1}'"]
 '''
 )
 
